@@ -15,6 +15,10 @@ const LINE =
 // Gate guards: the sealed scorer requires UTF-8 text of 1-160 chars,
 // not only whitespace, a single line.
 const chars = [...LINE].length;
+if (LINE.trim().length === 0) {
+  console.error("error: entry line must not be empty or whitespace-only");
+  process.exit(1);
+}
 if (chars < 1 || chars > 160) {
   console.error(`error: entry line must be 1-160 chars, got ${chars}`);
   process.exit(1);
@@ -33,7 +37,10 @@ if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(LINE)) {
   process.exit(1);
 }
 
-const outDir = process.env.OUTPUT_DIR ?? "/output";
+// Output dir: the kit sets MAKEFUN_OUTPUT_DIR; keep OUTPUT_DIR as a
+// fallback, then the grader default /output.
+const outDir =
+  process.env.MAKEFUN_OUTPUT_DIR ?? process.env.OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
 const outPath = join(outDir, "entry.txt");
 writeFileSync(outPath, LINE, "utf8");
